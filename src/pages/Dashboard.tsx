@@ -80,20 +80,20 @@ export default function Dashboard() {
       <div>
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Clients</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Active Companies" value={n(activeCompanies)} sub={`of ${n(companies?.length)} total`} icon={FaBuilding} iconBg="bg-green-50" iconColor="text-green-600" />
-          <StatCard label="Inactive Companies" value={n(inactiveCompanies)} sub="isActive = false" icon={FaBan} iconBg="bg-red-50" iconColor="text-red-500" subColor="text-red-500" />
-          <StatCard label="Company Admins" value={n(companyAdmins)} sub="client_admin accounts" icon={FaUserTie} iconBg="bg-blue-50" iconColor="text-blue-600" />
-          <StatCard label="Employees" value={n(employees)} sub="Mobile learners" icon={FaUsers} iconBg="bg-indigo-50" iconColor="text-indigo-600" />
+          <StatCard label="Active Companies" value={n(activeCompanies)} sub={`of ${n(companies?.length)} total`} icon={FaBuilding} iconBg="bg-green-50" iconColor="text-green-600" to="/companies?status=true" />
+          <StatCard label="Inactive Companies" value={n(inactiveCompanies)} sub="isActive = false" icon={FaBan} iconBg="bg-red-50" iconColor="text-red-500" subColor="text-red-500" to="/companies?status=false" />
+          <StatCard label="Company Admins" value={n(companyAdmins)} sub="client_admin accounts" icon={FaUserTie} iconBg="bg-blue-50" iconColor="text-blue-600" to="/users?role=client_admin" />
+          <StatCard label="Employees" value={n(employees)} sub="Mobile learners" icon={FaUsers} iconBg="bg-indigo-50" iconColor="text-indigo-600" to="/users?role=user" />
         </div>
       </div>
 
       <div>
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Content &amp; Learning</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Courses" value={n(courses?.length)} sub={`${n(publishedCourses)} published · ${n(libraryCourses)} in Bastion library`} icon={FaGraduationCap} iconBg="bg-blue-50" iconColor="text-blue-600" />
-          <StatCard label="Forms" value={n(forms?.length)} sub={`${n(publishedForms)} published`} icon={FaClipboardList} iconBg="bg-emerald-50" iconColor="text-emerald-600" />
-          <StatCard label="Enrollments" value={n(enrolTotal)} sub={`${n(enrolInProgress)} in progress`} icon={FaUserGraduate} iconBg="bg-violet-50" iconColor="text-violet-600" />
-          <StatCard label="Certificates" value={n(certs?.length)} sub="Issued across all clients" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" />
+          <StatCard label="Courses" value={n(courses?.length)} sub={`${n(publishedCourses)} published · ${n(libraryCourses)} in Bastion library`} icon={FaGraduationCap} iconBg="bg-blue-50" iconColor="text-blue-600" to="/courses" />
+          <StatCard label="Forms" value={n(forms?.length)} sub={`${n(publishedForms)} published`} icon={FaClipboardList} iconBg="bg-emerald-50" iconColor="text-emerald-600" to="/forms" />
+          <StatCard label="Enrollments" value={n(enrolTotal)} sub={`${n(enrolInProgress)} in progress`} icon={FaUserGraduate} iconBg="bg-violet-50" iconColor="text-violet-600" to="/enrollments" />
+          <StatCard label="Certificates" value={n(certs?.length)} sub="Issued across all clients" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" to="/certificates" />
         </div>
       </div>
 

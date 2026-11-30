@@ -129,6 +129,7 @@ export function EnrollmentsTable({ companyId, companyNames = {}, courseId }: Enr
         message={<p>Remove <span className="font-semibold text-gray-800">{toDelete?.userName ?? "this learner"}</span> from <span className="font-semibold text-gray-800">{toDelete?.courseTitle ?? "this course"}</span>? Their progress is lost.</p>}
         onConfirm={() => api.del(`/enrollments/${toDelete!._id}`)}
         onDone={reload}
+        successMessage="Enrollment deleted successfully."
       />
     </div>
   );

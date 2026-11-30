@@ -195,6 +195,7 @@ export default function FormView() {
         }
         onConfirm={() => api.del(`/forms/${id}`)}
         onDone={() => navigate("/forms", { replace: true })}
+        successMessage={`"${form.title}" was deleted successfully.`}
       />
     </div>
   );

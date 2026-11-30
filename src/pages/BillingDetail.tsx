@@ -14,6 +14,7 @@ import { Badge } from "../components/ui/Badge";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { Modal, FieldLabel, FieldInput, ModalBtn } from "../components/ui/Modal";
 import { Alert, LoadingBlock, ErrorBlock, EmptyBlock, Spinner } from "../components/ui/States";
+import { useToast } from "../lib/useToast";
 import { TableCard, Th, Td, SecondaryButton, DangerButton } from "../components/ui/PageHeader";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -37,6 +38,7 @@ function toDateInput(d: Date) {
 function GracePeriodModal({ isOpen, onClose, companyId, current, onSaved }: {
   isOpen: boolean; onClose: () => void; companyId: string; current: string | null; onSaved: () => void;
 }) {
+  const toast = useToast();
   const [until, setUntil] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,6 +64,7 @@ function GracePeriodModal({ isOpen, onClose, companyId, current, onSaved }: {
       await api.post(`/billing/tenants/${companyId}/grace-period`, { until: iso });
       setBusy(false);
       onClose();
+      toast.show("Grace period updated successfully.", "success");
       onSaved();
     } catch (err) {
       setError(errorMessage(err));
@@ -288,6 +291,7 @@ export default function BillingDetail() {
           }
         }}
         onDone={reload}
+        successMessage={`${companyName}'s subscription was cancelled successfully.`}
       />
     </div>
   );

@@ -112,6 +112,7 @@ export function UploadsTable({ companyId, companyNames = {} }: UploadsTableProps
         }
         onConfirm={() => api.del(`/uploads/${toDelete!._id}`)}
         onDone={reload}
+        successMessage="Upload deleted successfully."
       />
     </div>
   );

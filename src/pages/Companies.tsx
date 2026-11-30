@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { FaPlus, FaBuilding, FaEye } from "react-icons/fa";
 import { Badge } from "../components/ui/Badge";
 import { LoadingBlock, ErrorBlock, EmptyBlock } from "../components/ui/States";
@@ -14,8 +14,10 @@ const logoColor = (id: string) => LOGO_COLORS[parseInt(id.slice(-2), 16) % LOGO_
 
 export default function Companies() {
   const navigate = useNavigate();
+  // Lets links like /companies?status=true (e.g. from the Dashboard) land pre-filtered.
+  const [params] = useSearchParams();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() => params.get("status") ?? "");
   const [industry, setIndustry] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const q = useDebounced(search);

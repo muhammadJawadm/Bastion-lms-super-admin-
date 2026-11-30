@@ -111,6 +111,7 @@ export function PlanCatalog() {
         }
         onConfirm={() => api.patch(`/billing/plans/${toToggle!._id}`, { isActive: !toToggle!.isActive })}
         onDone={reload}
+        successMessage={toToggle?.isActive ? `${toToggle.name} was retired successfully.` : `${toToggle?.name} is available again.`}
       />
 
       <ConfirmDialog

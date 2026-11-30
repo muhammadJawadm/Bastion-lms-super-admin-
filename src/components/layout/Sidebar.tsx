@@ -60,7 +60,7 @@ export default function Sidebar({
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-3 px-2">
-          {navGroups.map((group, gi) => (
+          {navGroups.filter((g) => g.items.length > 0).map((group, gi) => (
             <div key={gi} className={gi > 0 ? "mt-5" : ""}>
               {!isCollapsed && group.label && (
                 <p className={`mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest ${group.preview ? "text-amber-300/70" : "text-white/40"}`}>

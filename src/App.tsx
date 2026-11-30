@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import Layout from "./components/layout/Layout";
 import Login from "./pages/Login";
@@ -19,6 +20,11 @@ import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
 import Notifications from "./pages/Notifications";
+import { LoadingBlock } from "./components/ui/States";
+import { ToastProvider } from "./components/ui/Toast";
+
+// The rich text editor is heavy — load this page only when it's opened.
+const LegalDocuments = lazy(() => import("./pages/LegalDocuments"));
 
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
@@ -44,6 +50,7 @@ const router = createBrowserRouter([
       { path: "assignments",               element: <Assignments />          },
       { path: "settings",                  element: <Settings />             },
       { path: "profile",                   element: <Profile />              },
+      { path: "legal",                     element: <Suspense fallback={<LoadingBlock />}><LegalDocuments /></Suspense> },
       { path: "notifications",             element: <Notifications />        },
       { path: "*",                         element: <Navigate to="/" replace /> },
     ],
@@ -51,5 +58,9 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <ToastProvider>
+      <RouterProvider router={router} />
+    </ToastProvider>
+  );
 }

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { FaTimes } from "react-icons/fa";
 
 interface ModalProps {
   isOpen: boolean;
@@ -36,15 +35,10 @@ export function Modal({ isOpen, onClose, title, children, size = "md", footer }:
       <div
         className={`relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${maxW}`}
       >
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
+        {/* Header — no separate close (X); every modal's footer already has
+            a Cancel-equivalent button, so a second close control is redundant. */}
+        <div className="flex shrink-0 items-center border-b border-gray-100 px-6 py-4">
           <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-          >
-            <FaTimes size={13} />
-          </button>
         </div>
 
         {/* Body */}

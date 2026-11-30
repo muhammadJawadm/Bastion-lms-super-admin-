@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+/* Legal document HTML — shared by the rich text editor and its preview. */
+.legal-content { color: #374151; font-size: 0.9375rem; line-height: 1.7; overflow-wrap: anywhere; }
+.legal-content > * + * { margin-top: 0.75em; }
+.legal-content h1 { font-size: 1.5rem; font-weight: 700; color: #111827; line-height: 1.3; margin-top: 1.2em; }
+.legal-content h2 { font-size: 1.25rem; font-weight: 700; color: #111827; line-height: 1.35; margin-top: 1.1em; }
+.legal-content h3 { font-size: 1.0625rem; font-weight: 600; color: #111827; margin-top: 1em; }
+.legal-content > :first-child { margin-top: 0; }
+.legal-content ul { list-style: disc; padding-left: 1.5em; }
+.legal-content ol { list-style: decimal; padding-left: 1.5em; }
+.legal-content li > p { margin: 0; }
+.legal-content li + li { margin-top: 0.25em; }
+.legal-content a { color: #2563eb; text-decoration: underline; }
+.legal-content blockquote { border-left: 3px solid #d1d5db; padding-left: 1em; color: #6b7280; }
+.legal-content hr { border: 0; border-top: 1px solid #e5e7eb; margin: 1.5em 0; }
+.legal-content img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+.legal-content img.ProseMirror-selectednode { outline: 2px solid #3b82f6; }
+.legal-content code { background: #f3f4f6; padding: 0.1em 0.35em; border-radius: 0.25rem; font-size: 0.875em; }
+.legal-content pre { background: #f3f4f6; padding: 0.75em 1em; border-radius: 0.5rem; overflow-x: auto; }

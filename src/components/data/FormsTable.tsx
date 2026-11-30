@@ -103,6 +103,7 @@ export function FormsTable({ companyId, companyNames = {} }: FormsTableProps) {
         }
         onConfirm={() => api.del(`/forms/${toDelete!._id}`)}
         onDone={reload}
+        successMessage={`"${toDelete?.title}" was deleted successfully.`}
       />
     </div>
   );

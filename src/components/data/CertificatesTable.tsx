@@ -109,6 +109,7 @@ export function CertificatesTable({ companyId, companyNames = {} }: Certificates
         message={<p>Revoke <span className="font-semibold text-gray-800">{toRevoke?.certificateTitle}</span> ({toRevoke?.certificateNumber})? The record is deleted permanently.</p>}
         onConfirm={() => api.del(`/certificates/${toRevoke!._id}`)}
         onDone={reload}
+        successMessage="Certificate revoked successfully."
       />
     </div>
   );

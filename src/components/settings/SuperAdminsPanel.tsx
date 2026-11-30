@@ -158,6 +158,7 @@ export function SuperAdminsPanel() {
         message={<p>Permanently delete the Super Admin account <span className="font-semibold text-gray-800">{toDelete?.name}</span>? They lose all platform access.</p>}
         onConfirm={() => api.del(`/users/${toDelete!._id}`)}
         onDone={reload}
+        successMessage={`${toDelete?.name ?? "Super Admin"} was removed successfully.`}
       />
     </div>
   );

@@ -135,6 +135,7 @@ export function UsersTable({ companyId, companyNames = {}, defaultRole = "" }: U
         }
         onConfirm={() => api.del(`/users/${toDelete!._id}`)}
         onDone={reload}
+        successMessage={`${toDelete?.name ?? "User"} was deleted successfully.`}
       />
     </div>
   );

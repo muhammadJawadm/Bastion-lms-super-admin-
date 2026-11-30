@@ -126,6 +126,7 @@ export function CoursesTable({ companyId, companyNames = {}, source = "company" 
         }
         onConfirm={() => api.del(`/courses/${toDelete!._id}`)}
         onDone={reload}
+        successMessage={`"${toDelete?.title}" was deleted successfully.`}
       />
     </div>
   );

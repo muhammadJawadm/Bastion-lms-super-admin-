@@ -139,6 +139,7 @@ export default function CourseView() {
         }
         onConfirm={() => api.del(`/courses/${id}`)}
         onDone={() => navigate("/courses", { replace: true })}
+        successMessage={`"${course.title}" was deleted successfully.`}
       />
     </div>
   );

@@ -118,11 +118,11 @@ export default function CompanyDetail() {
             <div className="rounded-xl border border-gray-100 bg-white shadow-sm"><ErrorBlock message={statsQ.error} onRetry={statsQ.reload} /></div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-              <StatCard label="Employees" value={stats ? String(stats.employees.total) : "…"} sub="role: user" icon={FaUsers} iconBg="bg-indigo-50" iconColor="text-indigo-600" />
-              <StatCard label="Courses" value={stats ? String(stats.courses.total) : "…"} sub={stats ? `${stats.courses.published} published · ${stats.courses.draft} draft` : ""} icon={FaGraduationCap} iconBg="bg-blue-50" iconColor="text-blue-600" />
-              <StatCard label="Forms" value={stats ? String(stats.forms.total) : "…"} sub={stats ? `${stats.forms.published} published · ${stats.forms.draft} draft` : ""} icon={FaClipboardList} iconBg="bg-emerald-50" iconColor="text-emerald-600" />
-              <StatCard label="Enrollments" value={e ? String(e.total) : "…"} sub={e ? `${e.overdue} overdue` : ""} subColor={e?.overdue ? "text-red-500" : undefined} icon={FaUserGraduate} iconBg="bg-violet-50" iconColor="text-violet-600" />
-              <StatCard label="Certificates" value={stats ? String(stats.certificates.total) : "…"} sub="Issued" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" />
+              <StatCard label="Employees" value={stats ? String(stats.employees.total) : "…"} sub="role: user" icon={FaUsers} iconBg="bg-indigo-50" iconColor="text-indigo-600" onClick={() => setTab("users")} />
+              <StatCard label="Courses" value={stats ? String(stats.courses.total) : "…"} sub={stats ? `${stats.courses.published} published · ${stats.courses.draft} draft` : ""} icon={FaGraduationCap} iconBg="bg-blue-50" iconColor="text-blue-600" onClick={() => setTab("courses")} />
+              <StatCard label="Forms" value={stats ? String(stats.forms.total) : "…"} sub={stats ? `${stats.forms.published} published · ${stats.forms.draft} draft` : ""} icon={FaClipboardList} iconBg="bg-emerald-50" iconColor="text-emerald-600" onClick={() => setTab("forms")} />
+              <StatCard label="Enrollments" value={e ? String(e.total) : "…"} sub={e ? `${e.overdue} overdue` : ""} subColor={e?.overdue ? "text-red-500" : undefined} icon={FaUserGraduate} iconBg="bg-violet-50" iconColor="text-violet-600" onClick={() => setTab("enrollments")} />
+              <StatCard label="Certificates" value={stats ? String(stats.certificates.total) : "…"} sub="Issued" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" onClick={() => setTab("certificates")} />
             </div>
           )}
 
@@ -203,6 +203,7 @@ export default function CompanyDetail() {
         }
         onConfirm={() => api.patch(`/company/${id}`, { isActive: !company.isActive })}
         onDone={companyQ.reload}
+        successMessage={`${company.name} was ${company.isActive ? "deactivated" : "activated"} successfully.`}
       />
 
       <ConfirmDialog
@@ -225,6 +226,7 @@ export default function CompanyDetail() {
         }
         onConfirm={() => api.del(`/company/${id}`)}
         onDone={() => navigate("/companies", { replace: true })}
+        successMessage={`${company.name} was deleted successfully.`}
       />
     </div>
   );

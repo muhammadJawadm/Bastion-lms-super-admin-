@@ -4,6 +4,7 @@ import {
   FaGraduationCap, FaClipboardList,
   FaFileInvoiceDollar,
   FaUserGraduate, FaCertificate, FaCloudUploadAlt,
+  FaFileContract,
 } from "react-icons/fa";
 
 export interface NavGroup {
@@ -31,6 +32,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "Courses", path: "/courses", icon: <FaGraduationCap size={15} /> },
       { label: "Forms",   path: "/forms",   icon: <FaClipboardList size={15} /> },
+      { label: "Legal Documents", path: "/legal", icon: <FaFileContract size={15} /> },
     ],
   },
   {
@@ -50,6 +52,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "System",
     items: [
+      { label: "Notifications", path: "/notifications", icon: <FaBell size={15} /> },
       { label: "Settings", path: "/settings", icon: <FaCog size={15} /> },
     ],
   },
@@ -59,7 +62,6 @@ export const navGroups: NavGroup[] = [
     preview: true,
     items: [
       // { label: "Analytics",     path: "/analytics",     icon: <FaChartBar size={15} />          },
-      { label: "Notifications", path: "/notifications", icon: <FaBell size={15} />              },
     ],
   },
 ];

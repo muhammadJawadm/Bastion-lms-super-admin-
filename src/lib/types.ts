@@ -306,3 +306,52 @@ export interface AppNotification {
   redirectTo?: "course" | "form" | "certificate" | null;
   redirectId?: string | null;
 }
+
+/* ── Push notifications (sent by the backend through FCM; the web app never calls Firebase) ── */
+
+export type PushAudience = "all" | "company" | "users";
+export type PushStatus = "sent" | "failed" | "sending";
+
+export interface PushSendResult {
+  _id: string;
+  title: string;
+  body: string;
+  audience: PushAudience;
+  status: PushStatus;
+  recipientCount: number;  // users who got it in their in-app list
+  usersWithDevice: number; // recipients with at least one registered device
+  deviceCount: number;     // devices the push was attempted on
+  successCount: number;    // devices Firebase accepted (not "seen")
+  failureCount: number;
+  errorCodes?: string[];
+  createdAt: string;
+}
+
+export interface PushHistoryItem {
+  _id: string;
+  title: string;
+  body: string;
+  audience: PushAudience;
+  companyId: { _id: string; name: string } | null; // null unless audience = company
+  sentBy: { _id: string; name: string; email: string } | null;
+  status: PushStatus;
+  recipientCount: number;
+  deviceCount: number;
+  successCount: number;
+  failureCount: number;
+  createdAt: string;
+}
+
+/* ── Legal documents (app-wide; reads are public, saving is platform_admin only) ── */
+
+export type LegalDocType = "privacy-policy" | "terms-and-conditions" | "third-party-licenses";
+
+export interface LegalDocSummary {
+  type: LegalDocType;
+  title: string;
+  updatedAt: string | null; // null = never saved
+}
+
+export interface LegalDoc extends LegalDocSummary {
+  content: string; // HTML, stored unsanitized by the server
+}

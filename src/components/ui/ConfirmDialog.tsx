@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, FieldInput, ModalBtn } from "./Modal";
 import { Alert, Spinner } from "./States";
+import { useToast } from "../../lib/useToast";
 import { errorMessage } from "../../lib/api";
 
 interface ConfirmDialogProps {
@@ -13,9 +14,12 @@ interface ConfirmDialogProps {
   requireText?: string;
   onConfirm: () => Promise<unknown>;
   onDone?: () => void;
+  // When set, shown as a toast once onConfirm succeeds (e.g. "Course deleted successfully.").
+  successMessage?: string;
 }
 
-export function ConfirmDialog({ isOpen, onClose, title, message, confirmLabel = "Delete", requireText, onConfirm, onDone }: ConfirmDialogProps) {
+export function ConfirmDialog({ isOpen, onClose, title, message, confirmLabel = "Delete", requireText, onConfirm, onDone, successMessage }: ConfirmDialogProps) {
+  const toast = useToast();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +39,7 @@ export function ConfirmDialog({ isOpen, onClose, title, message, confirmLabel = 
       setTyped("");
       setBusy(false);
       onClose();
+      if (successMessage) toast.show(successMessage, "success");
       onDone?.();
     } catch (err) {
       setError(errorMessage(err));
