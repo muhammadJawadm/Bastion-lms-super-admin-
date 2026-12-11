@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { FaTrash, FaPlus } from "react-icons/fa";
+import { FaTrash, FaPlus, FaEye, FaEdit } from "react-icons/fa";
 import { api } from "../../lib/api";
 import { useApi, useDebounced } from "../../lib/useApi";
 import { formatDate, formatDateTime, initials, avatarColor, ROLE_LABEL } from "../../lib/format";
@@ -11,6 +11,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { LoadingBlock, ErrorBlock, EmptyBlock } from "../ui/States";
 import { SearchInput, FilterSelect, TableCard, Th, Td, IconButton, PrimaryButton } from "../ui/PageHeader";
 import { AddUserModal } from "./AddUserModal";
+import { ViewUserModal, EditUserModal } from "./UserModals";
 
 function roleBadge(role: User["role"]): "purple" | "info" | "neutral" {
   if (role === "platform_admin") return "purple";
@@ -30,6 +31,8 @@ export function UsersTable({ companyId, companyNames = {}, defaultRole = "" }: U
   const [role, setRole] = useState(defaultRole);
   const [addOpen, setAddOpen] = useState(false);
   const [toDelete, setToDelete] = useState<User | null>(null);
+  const [viewUser, setViewUser] = useState<User | null>(null);
+  const [editUser, setEditUser] = useState<User | null>(null);
   const q = useDebounced(search);
 
   const { data, loading, error, reload } = useApi<ApiResponse<User[]>>("/admin/users", { search: q, role, companyId });
@@ -105,9 +108,13 @@ export function UsersTable({ companyId, companyNames = {}, defaultRole = "" }: U
                     <Td className="whitespace-nowrap text-gray-500">{formatDateTime(u.lastLoginAt)}</Td>
                     <Td className="whitespace-nowrap text-gray-500">{formatDate(u.createdAt)}</Td>
                     <Td>
-                      {!isMe && (
-                        <IconButton danger title="Delete user" onClick={() => setToDelete(u)}><FaTrash size={11} /></IconButton>
-                      )}
+                      <div className="flex items-center gap-1">
+                        <IconButton title="View user" onClick={() => setViewUser(u)}><FaEye size={11} /></IconButton>
+                        <IconButton title="Edit user" onClick={() => setEditUser(u)}><FaEdit size={11} /></IconButton>
+                        {!isMe && (
+                          <IconButton danger title="Delete user" onClick={() => setToDelete(u)}><FaTrash size={11} /></IconButton>
+                        )}
+                      </div>
                     </Td>
                   </tr>
                 );
@@ -118,6 +125,20 @@ export function UsersTable({ companyId, companyNames = {}, defaultRole = "" }: U
       </TableCard>
 
       <AddUserModal isOpen={addOpen} onClose={() => setAddOpen(false)} companyId={companyId} onCreated={reload} />
+
+      <ViewUserModal
+        user={viewUser}
+        isOpen={viewUser !== null}
+        onClose={() => setViewUser(null)}
+        onEdit={() => { setEditUser(viewUser); setViewUser(null); }}
+      />
+
+      <EditUserModal
+        user={editUser}
+        isOpen={editUser !== null}
+        onClose={() => setEditUser(null)}
+        onSaved={reload}
+      />
 
       <ConfirmDialog
         isOpen={toDelete !== null}
