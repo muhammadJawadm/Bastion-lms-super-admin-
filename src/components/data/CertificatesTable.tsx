@@ -109,13 +109,25 @@ export function CertificatesTable({ companyId, companyNames = {} }: Certificates
                     </Td>
                     <Td>
                       <div className="flex items-center gap-2">
-                        <IconButton
-                          title={c.pdfUrl ? "Open PDF" : "Build and open PDF"}
-                          disabled={opening === c._id}
-                          onClick={() => openPdf(c)}
-                        >
-                          {opening === c._id ? <Spinner /> : <FaFilePdf size={12} />}
-                        </IconButton>
+                        {c.pdfUrl ? (
+                          <a
+                            href={c.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open PDF"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-50"
+                          >
+                            <FaFilePdf size={12} />
+                          </a>
+                        ) : (
+                          <IconButton
+                            title="Build and open PDF"
+                            disabled={opening === c._id}
+                            onClick={() => openPdf(c)}
+                          >
+                            {opening === c._id ? <Spinner /> : <FaFilePdf size={12} />}
+                          </IconButton>
+                        )}
                         <IconButton danger title="Revoke certificate" onClick={() => setToRevoke(c)}><FaTrash size={11} /></IconButton>
                       </div>
                     </Td>
