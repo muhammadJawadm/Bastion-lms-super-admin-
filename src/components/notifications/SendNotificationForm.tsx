@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaPaperPlane, FaUsers, FaBuilding, FaUserCheck, FaInbox, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
 import { api, ApiError } from "../../lib/api";
+import { useApi } from "../../lib/useApi";
 import type { ApiResponse, Company, PushAudience, PushSendResult, User } from "../../lib/types";
 import { Modal, FieldLabel, FieldInput, FieldTextarea, FieldSelect, ModalBtn } from "../ui/Modal";
 import { Alert, Spinner } from "../ui/States";
@@ -84,13 +85,25 @@ interface SendNotificationFormProps {
 export function SendNotificationForm({ companies, companyNames, onSent }: SendNotificationFormProps) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [audience, setAudience] = useState<PushAudience>("all");
+  // No default: the sender must make a deliberate audience choice.
+  const [audience, setAudience] = useState<PushAudience | null>(null);
   const [companyId, setCompanyId] = useState("");
   const [selected, setSelected] = useState<Map<string, User>>(() => new Map());
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ message: string; checkHistory: boolean } | null>(null);
   const [result, setResult] = useState<PushSendResult | null>(null);
+
+  // Who would actually receive it, counted from the current user list so the
+  // confirm step can show a number. Only active employees get notifications.
+  const usersQ = useApi<ApiResponse<User[]>>("/admin/users");
+  const mobileUsers = (usersQ.data?.data ?? []).filter((u) => u.role === "user" && u.isActive);
+  const recipientCount: number | null =
+    audience === "users" ? selected.size :
+    !usersQ.data ? null :
+    audience === "all" ? mobileUsers.length :
+    audience === "company" && companyId ? mobileUsers.filter((u) => u.companyId === companyId).length :
+    null;
 
   // The backend trims before checking length, so count the trimmed text.
   const titleLen = title.trim().length;
@@ -101,14 +114,18 @@ export function SendNotificationForm({ companies, companyNames, onSent }: SendNo
     titleLen > MAX_TITLE ? `Title is limited to ${MAX_TITLE} characters.` :
     !bodyLen ? "Add a message." :
     bodyLen > MAX_BODY ? `Message is limited to ${MAX_BODY} characters.` :
+    !audience ? "Choose who should receive it." :
     audience === "company" && !companyId ? "Choose a company." :
     audience === "users" && selected.size === 0 ? "Select at least one user." :
     null;
 
+  const countText = recipientCount === null ? "" : ` (${recipientCount.toLocaleString()} recipient${recipientCount === 1 ? "" : "s"})`;
   const audienceSummary =
-    audience === "all" ? "All active mobile users on the platform" :
-    audience === "company" ? `Active mobile users of ${companyNames[companyId] ?? "the selected company"}` :
+    audience === null ? "" :
+    audience === "all" ? `All active mobile users on the platform${countText}` :
+    audience === "company" ? `Active mobile users of ${companyNames[companyId] ?? "the selected company"}${countText}` :
     `${selected.size} selected user${selected.size === 1 ? "" : "s"}`;
+  const reachesEveryone = audience === "all";
 
   const review = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +135,7 @@ export function SendNotificationForm({ companies, companyNames, onSent }: SendNo
   };
 
   const send = async () => {
-    if (sending) return; // no duplicate protection server-side — never double-send
+    if (sending || !audience) return; // no duplicate protection server-side — never double-send
     setSending(true);
     setError(null);
     try {
@@ -237,6 +254,9 @@ export function SendNotificationForm({ companies, companyNames, onSent }: SendNo
           <div className="rounded-lg bg-gray-50 px-3 py-2.5">
             <p className="text-xs text-gray-400">Audience</p>
             <p className="font-semibold text-gray-900">{audienceSummary}</p>
+            {reachesEveryone && (
+              <p className="mt-1 text-xs font-medium text-red-600">This goes to every company on the platform.</p>
+            )}
           </div>
           <div className="rounded-lg border border-gray-100 px-3 py-2.5">
             <p className="font-semibold text-gray-900">{title.trim()}</p>

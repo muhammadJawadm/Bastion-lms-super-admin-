@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "./api";
-import type { ApiResponse, Company } from "./types";
+import type { ApiResponse, Company, Paginated } from "./types";
 
 type Query = Parameters<typeof api.get>[1];
 
@@ -33,6 +33,55 @@ export function useApi<T>(path: string | null, query?: Query) {
   const loading = key !== null && settled.key !== key;
   return {
     data: loading ? null : settled.data,
+    error: loading ? null : settled.error,
+    loading,
+    reload,
+  };
+}
+
+interface AllPagesSettled<T> {
+  key: string | null;
+  rows: T[] | null;
+  total: number;
+  error: string | null;
+}
+
+// For list endpoints that page (the backend defaults to 10 a page, max 100):
+// follows every page so totals and tables aren't silently cut off.
+export function useAllPages<T>(path: string, query?: Query) {
+  const [nonce, setNonce] = useState(0);
+  const queryKey = JSON.stringify(query ?? {});
+  const key = `${path}?${queryKey}#${nonce}`;
+  const [settled, setSettled] = useState<AllPagesSettled<T>>({ key: null, rows: null, total: 0, error: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows: T[] = [];
+        let total = 0;
+        let pageNo = 1;
+        let totalPages = 1;
+        do {
+          const res = await api.get<Paginated<T>>(path, { ...JSON.parse(queryKey), perPage: 100, pageNo });
+          rows.push(...(res.data ?? []));
+          total = res.pagination?.total ?? rows.length;
+          totalPages = res.pagination?.totalPages ?? 1;
+          pageNo += 1;
+        } while (pageNo <= totalPages && !cancelled);
+        if (!cancelled) setSettled({ key, rows, total, error: null });
+      } catch (err) {
+        if (!cancelled) setSettled({ key, rows: null, total: 0, error: errorMessage(err) });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [path, queryKey, key]);
+
+  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const loading = settled.key !== key;
+  return {
+    rows: loading ? null : settled.rows,
+    total: loading ? undefined : settled.total,
     error: loading ? null : settled.error,
     loading,
     reload,

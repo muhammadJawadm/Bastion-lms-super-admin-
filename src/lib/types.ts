@@ -205,7 +205,8 @@ export interface Certificate {
   companyId: string;
   certificateTitle: string;
   certificateNumber: string;
-  score: number;
+  // null when no quiz score was recorded (e.g. an admin override)
+  score: number | null;
   issuedAt: string | null;
   expiresAt: string | null;
   pdfUrl: string | null;

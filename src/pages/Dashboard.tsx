@@ -8,7 +8,7 @@ import { Badge } from "../components/ui/Badge";
 import { ProgressBar } from "../components/ui/ProgressBar";
 import { LoadingBlock, ErrorBlock, EmptyBlock } from "../components/ui/States";
 import { PageHeader, TableCard, Th, Td } from "../components/ui/PageHeader";
-import { useApi } from "../lib/useApi";
+import { useApi, useAllPages } from "../lib/useApi";
 import { formatDate, formatDateTime, ROLE_LABEL } from "../lib/format";
 import type { ApiResponse, Certificate, Company, Course, Enrollment, Form, Paginated, User } from "../lib/types";
 
@@ -26,7 +26,7 @@ export default function Dashboard() {
   const usersQ = useApi<ApiResponse<User[]>>("/admin/users");
   const coursesQ = useApi<ApiResponse<Course[]>>("/courses");
   const formsQ = useApi<ApiResponse<Form[]>>("/forms");
-  const certsQ = useApi<ApiResponse<Certificate[]>>("/certificates");
+  const certsQ = useAllPages<Certificate>("/certificates");
   const enrolTotal = useEnrollmentCount();
   const enrolCompleted = useEnrollmentCount("completed");
   const enrolInProgress = useEnrollmentCount("in_progress");
@@ -36,7 +36,7 @@ export default function Dashboard() {
   const users = usersQ.data?.data;
   const courses = coursesQ.data?.data;
   const forms = formsQ.data?.data;
-  const certs = certsQ.data?.data;
+  const certs = certsQ.rows ?? undefined;
 
   const activeCompanies = companies?.filter((c) => c.isActive).length;
   const inactiveCompanies = companies?.filter((c) => !c.isActive).length;
@@ -93,7 +93,7 @@ export default function Dashboard() {
           <StatCard label="Courses" value={n(courses?.length)} sub={`${n(publishedCourses)} published · ${n(libraryCourses)} in Bastion library`} icon={FaGraduationCap} iconBg="bg-blue-50" iconColor="text-blue-600" to="/courses" />
           <StatCard label="Forms" value={n(forms?.length)} sub={`${n(publishedForms)} published`} icon={FaClipboardList} iconBg="bg-emerald-50" iconColor="text-emerald-600" to="/forms" />
           <StatCard label="Enrollments" value={n(enrolTotal)} sub={`${n(enrolInProgress)} in progress`} icon={FaUserGraduate} iconBg="bg-violet-50" iconColor="text-violet-600" to="/enrollments" />
-          <StatCard label="Certificates" value={n(certs?.length)} sub="Issued across all clients" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" to="/certificates" />
+          <StatCard label="Certificates" value={n(certsQ.total)} sub="Issued across all clients" icon={FaCertificate} iconBg="bg-amber-50" iconColor="text-amber-600" to="/certificates" />
         </div>
       </div>
 

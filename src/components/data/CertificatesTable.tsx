@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { FaTrash, FaFilePdf } from "react-icons/fa";
-import { api } from "../../lib/api";
-import { useApi, useDebounced } from "../../lib/useApi";
+import { api, errorMessage } from "../../lib/api";
+import { useApi, useAllPages, useDebounced } from "../../lib/useApi";
+import { useToast } from "../../lib/useToast";
 import { formatDate } from "../../lib/format";
 import type { ApiResponse, Certificate, User } from "../../lib/types";
 import { Badge } from "../ui/Badge";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { LoadingBlock, ErrorBlock, EmptyBlock } from "../ui/States";
+import { LoadingBlock, ErrorBlock, EmptyBlock, Spinner } from "../ui/States";
 import { SearchInput, TableCard, Th, Td, IconButton } from "../ui/PageHeader";
 
 interface CertificatesTableProps {
@@ -20,14 +21,37 @@ export function CertificatesTable({ companyId, companyNames = {} }: Certificates
   const [toRevoke, setToRevoke] = useState<Certificate | null>(null);
   const q = useDebounced(search).toLowerCase();
 
-  const { data, loading, error, reload } = useApi<ApiResponse<Certificate[]>>("/certificates", { companyId });
+  const toast = useToast();
+  const [opening, setOpening] = useState<string | null>(null);
+
+  // The backend pages certificates (10 a page by default) — load all of them.
+  const { rows, loading, error, reload } = useAllPages<Certificate>("/certificates", { companyId });
+
+  // Opens the certificate PDF, building it first if it hasn't been generated yet.
+  const openPdf = async (c: Certificate) => {
+    if (c.pdfUrl) { window.open(c.pdfUrl, "_blank", "noopener,noreferrer"); return; }
+    // Open the tab now (inside the click) so the browser doesn't block it as a popup.
+    const tab = window.open("", "_blank");
+    setOpening(c._id);
+    try {
+      const res = await api.post<ApiResponse<Certificate>>(`/certificates/${c._id}/generate`);
+      const url = res.data?.pdfUrl;
+      if (!url) throw new Error("The PDF could not be created.");
+      if (tab) tab.location.href = url; else window.open(url, "_blank", "noopener,noreferrer");
+      reload();
+    } catch (err) {
+      tab?.close();
+      toast.show(errorMessage(err), "error");
+    }
+    setOpening(null);
+  };
   // Certificates only carry userId — resolve names from the user list.
   const { data: usersRes } = useApi<ApiResponse<User[]>>("/admin/users", { companyId });
   const userById: Record<string, User> = {};
   (usersRes?.data ?? []).forEach((u) => { userById[u._id] = u; });
 
   const [now] = useState(() => Date.now());
-  const certs = (data?.data ?? []).filter((c) => {
+  const certs = (rows ?? []).filter((c) => {
     if (!q) return true;
     const u = userById[c.userId];
     return [c.certificateTitle, c.certificateNumber, u?.name, u?.email].some((v) => v?.toLowerCase().includes(q));
@@ -76,7 +100,7 @@ export function CertificatesTable({ companyId, companyNames = {} }: Certificates
                         </Link>
                       </Td>
                     )}
-                    <Td>{c.score}</Td>
+                    <Td>{c.score === null || c.score === undefined ? <span className="text-gray-400">—</span> : `${c.score}%`}</Td>
                     <Td className="whitespace-nowrap text-gray-500">{formatDate(c.issuedAt)}</Td>
                     <Td className="whitespace-nowrap">
                       {c.expiresAt ? (
@@ -85,11 +109,13 @@ export function CertificatesTable({ companyId, companyNames = {} }: Certificates
                     </Td>
                     <Td>
                       <div className="flex items-center gap-2">
-                        {c.pdfUrl && (
-                          <a href={c.pdfUrl} target="_blank" rel="noreferrer" title="Open PDF" className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50">
-                            <FaFilePdf size={12} />
-                          </a>
-                        )}
+                        <IconButton
+                          title={c.pdfUrl ? "Open PDF" : "Build and open PDF"}
+                          disabled={opening === c._id}
+                          onClick={() => openPdf(c)}
+                        >
+                          {opening === c._id ? <Spinner /> : <FaFilePdf size={12} />}
+                        </IconButton>
                         <IconButton danger title="Revoke certificate" onClick={() => setToRevoke(c)}><FaTrash size={11} /></IconButton>
                       </div>
                     </Td>
